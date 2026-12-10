@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Task Manager</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f1f4f9;
+            color: #333;
+        }
+
+        header {
+            background: #273c75;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        header p {
+            margin-top: 8px;
+        }
+
+        .container {
+            background: white;
+            width: 85%;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ccc;
+        }
+
+        h2 {
+            color: #273c75;
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 70%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 12px;
+            background: #273c75;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #192a56;
+        }
+
+        h3 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            list-style: none;
+            background: #e8edff;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        li span {
+            flex: 1;
+            overflow-wrap: anywhere;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        li button {
+            width: auto;
+            min-width: 65px;
+        }
+
+        li button:not(.delete) {
+            background: #27ae60;
+        }
+
+        li .delete {
+            background: #e74c3c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                width: 92%;
+            }
+
+            input {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .container > button {
+                width: 100%;
+            }
+
+            li {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Student Task Manager</h1>
+        <p>Organize your school activities!</p>
+    </header>
+
+    <div class="container">
+        <h2>My Tasks</h2>
+
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Enter your task"
+        >
+
+        <button onclick="addTask()">Add Task</button>
+
+        <h3>
+            Total Tasks: <span id="total">0</span>
+        </h3>
+
+        <ul id="taskList"></ul>
+    </div>
+
+    <footer>
+        <p>BSCpE | CAPSTONE PROJECT</p>
+    </footer>
+
+    <script>
+        // Load saved tasks
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        // Add a new task
+        function addTask() {
+            let input = document.getElementById("taskInput");
+            let taskName = input.value.trim();
+
+            if (taskName === "") {
+                alert("Please enter a task!");
+                return;
+            }
+
+            tasks.push({
+                name: taskName,
+                completed: false
+            });
+
+            input.value = "";
+            saveTasks();
+            displayTasks();
+        }
+
+        // Save tasks
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        // Display tasks
+        function displayTasks() {
+            let list = document.getElementById("taskList");
+            list.innerHTML = "";
+
+            tasks.forEach((task, index) => {
+                let item = document.createElement("li");
+
+                let name = document.createElement("span");
+                name.textContent = task.name;
+
+                if (task.completed) {
+                    name.classList.add("completed");
+                }
+
+                // Mark as completed / Undo button
+                let done = document.createElement("button");
+                done.textContent = task.completed ? "Undo" : "Done";
+
+                done.onclick = function() {
+                    tasks[index].completed = !tasks[index].completed;
+                    saveTasks();
+                    displayTasks();
+                };
+
+                // Delete button
+                let del = document.createElement("button");
+                del.textContent = "Delete";
+                del.className = "delete";
+
+                del.onclick = function() {
+                    tasks.splice(index, 1);
+                    saveTasks();
+                    displayTasks();
+                };
+
+                item.append(name, done, del);
+                list.appendChild(item);
+            });
+
+            document.getElementById("total").textContent = tasks.length;
+        }
+
+        // Display saved tasks when opening the page
+        displayTasks();
+    </script>
+
+</body>
+</html>
